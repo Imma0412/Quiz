@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST 317 — Entrepreneurship Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --card: #1a1a26;
+  --border: rgba(255,255,255,0.07);
+  --accent: #7c6af7;
+  --accent2: #f76aad;
+  --accent3: #6af7c8;
+  --text: #f0eff8;
+  --muted: rgba(240,239,248,0.45);
+  --correct: #4ade80;
+  --wrong: #f87171;
+  --correct-bg: rgba(74,222,128,0.1);
+  --wrong-bg: rgba(248,113,113,0.1);
+}
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* glows */
+.glow-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-1 { width: 400px; height: 400px; background: rgba(124,106,247,0.12); top: -100px; right: -100px; }
+.glow-2 { width: 300px; height: 300px; background: rgba(247,106,173,0.08); bottom: 0; left: -50px; }
+
+/* ── SCREENS ── */
+.screen {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+}
+.screen.active { display: flex; }
+
+/* ── START SCREEN ── */
+.start-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  background: rgba(124,106,247,0.15);
+  border: 1px solid rgba(124,106,247,0.3);
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 2rem;
+  animation: fadeUp 0.6s ease forwards;
+}
+
+.start-badge span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: blink 1.5s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.start-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  margin-bottom: 1rem;
+  animation: fadeUp 0.6s ease forwards 0.1s;
+  opacity: 0;
+}
+
+.start-title .line2 {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.start-sub {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 420px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+  animation: fadeUp 0.6s ease forwards 0.2s;
+  opacity: 0;
+}
+
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 3rem;
+  animation: fadeUp 0.6s ease forwards 0.3s;
+  opacity: 0;
+}
+
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 1.8rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  gap: 0.3rem;
+}
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.mode-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.6s ease forwards 0.4s;
+  opacity: 0;
+}
+
+.mode-btn {
+  padding: 0.7rem 1.4rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.mode-btn.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(124,106,247,0.1);
+}
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: fadeUp 0.6s ease forwards 0.5s;
+  opacity: 0;
+  box-shadow: 0 8px 32px rgba(124,106,247,0.3);
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(124,106,247,0.45);
+}
+
+/* ── QUIZ SCREEN ── */
+#quiz-screen {
+  justify-content: flex-start;
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.quiz-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.q-counter {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.q-counter span { color: var(--text); }
+
+.timer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.timer-wrap.urgent { color: var(--wrong); border-color: rgba(248,113,113,0.3); }
+
+#timer-display { min-width: 28px; text-align: center; }
+
+.score-chip {
+  padding: 0.4rem 1rem;
+  background: rgba(124,106,247,0.15);
+  border: 1px solid rgba(124,106,247,0.25);
+  border-radius: 100px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 10px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.question-card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  animation: slideIn 0.35s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.q-number {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.q-text {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.options-grid {
+  width: 100%;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.option-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 300;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  animation: fadeUp 0.3s ease forwards;
+  opacity: 0;
+}
+
+.option-btn:nth-child(1) { animation-delay: 0.05s; }
+.option-btn:nth-child(2) { animation-delay: 0.10s; }
+.option-btn:nth-child(3) { animation-delay: 0.15s; }
+.option-btn:nth-child(4) { animation-delay: 0.20s; }
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(124,106,247,0.08);
+  transform: translateX(4px);
+}
+
+.option-btn:disabled { cursor: default; }
+
+.option-label {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.option-btn.correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+.option-btn.correct .option-label {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: var(--bg);
+}
+
+.option-btn.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+.option-btn.wrong .option-label {
+  background: var(--wrong);
+  border-color: var(--wrong);
+  color: white;
+}
+
+.option-btn.reveal {
+  border-color: rgba(74,222,128,0.4);
+  background: rgba(74,222,128,0.05);
+  color: var(--correct);
+}
+
+/* explanation box */
+.explanation-box {
+  width: 100%;
+  padding: 1.2rem 1.5rem;
+  background: rgba(124,106,247,0.07);
+  border: 1px solid rgba(124,106,247,0.2);
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--muted);
+  animation: fadeUp 0.3s ease forwards;
+  opacity: 0;
+  margin-top: -0.25rem;
+  display: none;
+}
+
+.explanation-box.show { display: block; }
+.explanation-box strong { color: var(--accent); font-weight: 400; }
+
+.next-btn {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: none;
+  transition: all 0.3s ease;
+}
+
+.next-btn.show { display: block; }
+.next-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,106,247,0.35); }
+
+/* ── RESULTS SCREEN ── */
+#results-screen {
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.result-ring {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin-bottom: 2rem;
+  animation: popIn 0.6s cubic-bezier(0.68,-0.55,0.265,1.55) forwards;
+}
+
+.result-ring svg {
+  width: 160px; height: 160px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+.ring-fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke: url(#ringGradient);
+  stroke-dasharray: 408;
+  stroke-dashoffset: 408;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1) 0.3s;
+}
+
+.ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-pct {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ring-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+
+.result-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  animation: fadeUp 0.5s ease forwards 0.4s;
+  opacity: 0;
+}
+
+.result-sub {
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.95rem;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.5s ease forwards 0.5s;
+  opacity: 0;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.5s ease forwards 0.6s;
+  opacity: 0;
+}
+
+.rs-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.2rem 1rem;
+  text-align: center;
+}
+
+.rs-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.rs-num.green { color: var(--correct); }
+.rs-num.red { color: var(--wrong); }
+.rs-num.blue { color: var(--accent); }
+
+.rs-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+
+.result-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  animation: fadeUp 0.5s ease forwards 0.7s;
+  opacity: 0;
+}
+
+.btn-outline {
+  padding: 0.9rem 2rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-primary {
+  padding: 0.9rem 2rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(124,106,247,0.3);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(124,106,247,0.4); }
+
+/* ── UTILS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="glow-orb glow-1"></div>
+<div class="glow-orb glow-2"></div>
+
+<!-- ── START SCREEN ── -->
+<div id="start-screen" class="screen active">
+  <div class="start-badge"><span></span> GST 317 · Entrepreneurship</div>
+  <h1 class="start-title">
+    Test Your<br>
+    <span class="line2">Knowledge</span>
+  </h1>
+  <p class="start-sub">60 questions from your study material. Choose your mode and put yourself to the test.</p>
+
+  <div class="stats-row">
+    <div class="stat-pill">
+      <div class="stat-num">60</div>
+      <div class="stat-label">Questions</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Options each</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-num">30s</div>
+      <div class="stat-label">Per question</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); animation: fadeUp 0.6s ease forwards 0.35s; opacity:0;">Choose mode</div>
+  <div class="mode-row">
+    <button class="mode-btn selected" onclick="selectMode('all', this)">All 60</button>
+    <button class="mode-btn" onclick="selectMode('20', this)">Quick 20</button>
+    <button class="mode-btn" onclick="selectMode('random', this)">Random 30</button>
+    <button class="mode-btn" onclick="selectMode('tf', this)">True/False only</button>
+  </div>
+
+  <button class="start-btn" onclick="startQuiz()">
+    Start Quiz
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </button>
+</div>
+
+<!-- ── QUIZ SCREEN ── -->
+<div id="quiz-screen" class="screen" style="max-width:680px; margin:0 auto; width:100%;">
+  <div class="quiz-header">
+    <div class="q-counter">Q <span id="q-current">1</span> / <span id="q-total">60</span></div>
+    <div class="timer-wrap" id="timer-wrap">
+      ⏱ <span id="timer-display">30</span>s
+    </div>
+    <div class="score-chip">Score: <span id="score-display">0</span></div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number" id="q-number">Question 1</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="options-grid" id="options-grid"></div>
+
+  <div class="explanation-box" id="explanation-box"></div>
+
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<!-- ── RESULTS SCREEN ── -->
+<div id="results-screen" class="screen">
+  <div class="result-ring">
+    <svg viewBox="0 0 140 140">
+      <defs>
+        <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7c6af7"/>
+          <stop offset="100%" stop-color="#f76aad"/>
+        </linearGradient>
+      </defs>
+      <circle class="ring-bg" cx="70" cy="70" r="65"/>
+      <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="65"/>
+    </svg>
+    <div class="ring-text">
+      <div class="ring-pct" id="ring-pct">0%</div>
+      <div class="ring-label">Score</div>
+    </div>
+  </div>
+
+  <div class="result-title" id="result-title">Well done!</div>
+  <div class="result-sub" id="result-sub">Here's how you performed</div>
+
+  <div class="result-stats">
+    <div class="rs-card">
+      <div class="rs-num green" id="rs-correct">0</div>
+      <div class="rs-label">Correct</div>
+    </div>
+    <div class="rs-card">
+      <div class="rs-num red" id="rs-wrong">0</div>
+      <div class="rs-label">Wrong</div>
+    </div>
+    <div class="rs-card">
+      <div class="rs-num blue" id="rs-time">0s</div>
+      <div class="rs-label">Avg Time</div>
+    </div>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn-outline" onclick="goHome()">← Home</button>
+    <button class="btn-primary" onclick="startQuiz()">Try Again ↻</button>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  { q: "Features of small scale industry includes EXCEPT:", opts: ["Closely held", "Personal character", "Labour intensive", "All of the above"], ans: 3, why: "All options listed (closely held, personal character, labour intensive) are features of small-scale industry, making 'all of the above' the exception answer." },
+  { q: "Enterprise is:", opts: ["Philosophy object", "Philosophy venture", "Philosophy firm", "None of these"], ans: 0, why: "In the study material: entrepreneur = person, entrepreneurship = process, and enterprise = object." },
+  { q: "_____ relation is the interaction with all categories of stakeholders in the business.", opts: ["Business", "Human", "Social", "Economic"], ans: 1, why: "Human relation refers to the interaction with all categories of stakeholders in the business." },
+  { q: "The following are characteristics of a good business opportunity EXCEPT:", opts: ["Return on investment", "Resources availability", "Longtime refunds", "Viability"], ans: 2, why: "A good opportunity should offer ROI and be viable. 'Longtime refunds' is not a valid characteristic." },
+  { q: "The marketing mix are _____ in number.", opts: ["2", "4", "6", "8"], ans: 1, why: "The marketing mix consists of the 4Ps: Product, Price, Place, Promotion." },
+  { q: "The quality rather than the quantity of labour is one of the factors that affect the emergence of entrepreneurship.", opts: ["True", "False", "", ""], ans: 0, tf: true, why: "The material emphasizes that quality of labour, not just quantity, affects entrepreneurship." },
+  { q: "Political factors affecting entrepreneurship include the following EXCEPT:", opts: ["Government's economic intervention", "Political instability", "Legislations", "Inflation"], ans: 3, why: "Inflation is an economic factor, not a political factor." },
+  { q: "Economic factors affecting entrepreneurship include the following EXCEPT:", opts: ["Economic growth", "Interest rate", "Exchange rate", "Political instability"], ans: 3, why: "Political instability is a political factor, not an economic one." },
+  { q: "Social factors affecting entrepreneurship include the following EXCEPT:", opts: ["Competition", "Taste of the people", "Population", "Legislation"], ans: 3, why: "Legislation is a legal/political factor, not a social factor." },
+  { q: "_____ consists of the performance of entrepreneurial activities that direct the flow of goods and services from the producer to the consumer.", opts: ["Marketing", "Production", "Distribution", "Sales"], ans: 0, why: "This is the definition of marketing in the material." },
+  { q: "_____ is the organized activity of transforming resources into finished products in the form of goods and services.", opts: ["Production", "Marketing", "Management", "Finance"], ans: 0, why: "Production is the transformation of resources into goods and services." },
+  { q: "The first factor of production includes any natural resources used to produce goods and services.", opts: ["Capital", "Labour", "Entrepreneurship", "Land"], ans: 3, why: "Land is the first factor of production and includes all natural resources." },
+  { q: "_____ is the effort that people contribute to the production of goods and services.", opts: ["Labour", "Capital", "Land", "Management"], ans: 0, why: "Labour is the human effort contributed to the production process." },
+  { q: "A person who combines land, labour and capital to earn a profit is known as _____.", opts: ["Businessman", "Manager", "Employee", "Investor"], ans: 0, why: "An entrepreneur/businessman combines the factors of production to earn profit." },
+  { q: "Entrepreneurship is primarily an economic activity because it involves the creation of an enterprise.", opts: ["True", "False", "", ""], ans: 0, tf: true, why: "The material explains entrepreneurship as creating enterprise and wealth, making it primarily an economic activity." },
+  { q: "Entrepreneurship is influenced by all the following EXCEPT:", opts: ["Economic development", "Education", "Technological development", "Inertia"], ans: 3, why: "Inertia (resistance to change) does not positively influence entrepreneurship; the others do." },
+  { q: "Value is distorted because the entrepreneur is fashioning something worthwhile and useful.", opts: ["True", "False", "", ""], ans: 1, tf: true, why: "False — the entrepreneur CREATES value, not distorts it." },
+  { q: "_____ is a person who bears business risk in the face of uncertainty.", opts: ["Manager", "Investor", "Entrepreneur", "Employee"], ans: 2, why: "An entrepreneur is defined as one who takes risks in the face of uncertainty." },
+  { q: "Entrepreneurship is the process of:", opts: ["Exchanging goods", "Creating something new", "Making profit", "Helping humanity"], ans: 1, why: "Entrepreneurship is defined as creating something new and different with value." },
+  { q: "An entrepreneur is an:", opts: ["Innovator", "Philanthropist", "Business mogul", "Ideologist"], ans: 0, why: "An entrepreneur is primarily described as a creative thinker and innovator." },
+  { q: "Entrepreneur is a _____ while entrepreneurship is a _____.", opts: ["Process, person", "Firm, activity", "Person, process", "Leader, system"], ans: 2, why: "The material clearly states: entrepreneur is a person; entrepreneurship is a process." },
+  { q: "These are problems of entrepreneurship in Nigeria EXCEPT:", opts: ["Staffing problems", "Lack of fund", "Availability of infrastructure", "Management incompetence"], ans: 2, why: "Availability of infrastructure is a support factor, not a problem." },
+  { q: "_____ is a venture that provides return on investment within a short period.", opts: ["Business plan", "Market research", "Marketing strategy", "Business opportunity"], ans: 3, why: "A business opportunity is attractive and capable of providing return on investment." },
+  { q: "Marketing strategy includes the following EXCEPT:", opts: ["Identification of customers", "Conflicting with competitors", "Determining product price", "Targeting customers"], ans: 1, why: "Strategy involves identifying customers, pricing, and targeting — not conflict with competitors." },
+  { q: "The 4Ps in marketing mix are:", opts: ["Product, plan, place, price", "Product, promotion, place, price", "Prime, product, plan, price", "All of the above"], ans: 1, why: "The standard 4Ps are: Product, Promotion, Place, and Price." },
+  { q: "_____ environment involves government policies.", opts: ["Economic", "Political", "Social", "Technological"], ans: 1, why: "Government policies belong to the political environment." },
+  { q: "The word entrepreneur stems from French verb _____.", opts: ["Entrepreneur", "Entreprendre", "Enterpris", "Entre"], ans: 1, why: "The word entrepreneur comes from the French verb 'entreprendre'." },
+  { q: "An entrepreneur must possess all EXCEPT:", opts: ["Endurance", "Innovation", "Highest educational qualification", "Skills"], ans: 2, why: "Entrepreneurship focuses on traits and skills — the highest educational qualification is not required." },
+  { q: "A decision to proceed with a business not knowing the outcome is _____.", opts: ["Risk taking", "Planning", "Strategizing", "Investing"], ans: 0, why: "Proceeding despite uncertainty is the definition of risk taking." },
+  { q: "These are functions of an entrepreneur EXCEPT:", opts: ["Decision making", "Criticising customers", "Establishing an enterprise", "Selecting a business opportunity"], ans: 1, why: "Criticising customers is not an entrepreneurial function." },
+  { q: "An entrepreneurial trait is:", opts: ["Lukewarmness", "Hardwork", "Timidity", "All of the above"], ans: 1, why: "Hard work is a key entrepreneurial trait; lukewarmness and timidity are not." },
+  { q: "_____ environment is concerned with attitude about ethics, values, religion etc.", opts: ["Political", "Economic", "Socio-cultural", "Technological"], ans: 2, why: "Ethics, values, religion, and attitudes belong to the socio-cultural environment." },
+  { q: "One of these is NOT among factors that ensures entrepreneurial success:", opts: ["Energy", "Barrier", "Skill", "Curiosity"], ans: 1, why: "Barriers are obstacles to success, not success factors." },
+  { q: "Application of new ideas relates to:", opts: ["Imagination", "Artistic", "Innovation", "Thinking"], ans: 2, why: "Applying new ideas is the definition of innovation." },
+  { q: "One of this is NOT part of a business plan:", opts: ["Executive summary", "Financial plan", "Marketing plan", "Structural plan"], ans: 3, why: "Structural plan is not listed as a standard component of a business plan." },
+  { q: "_____ is the blueprint of entrepreneurial intentions.", opts: ["Business plan", "Mission statement", "Vision statement", "Strategy map"], ans: 0, why: "A business plan is defined as the blueprint and road map of entrepreneurial intentions." },
+  { q: "Every economy requires entrepreneurship to succeed:", opts: ["Not always", "Truly", "Not necessary", "Certainly"], ans: 0, why: "While entrepreneurship is important, the most nuanced answer is 'not always' as it may vary." },
+  { q: "_____ summarizes the entire business plan.", opts: ["Financial plan", "Executive summary", "Marketing plan", "Vision statement"], ans: 1, why: "The executive summary gives a brief overview of the entire business plan." },
+  { q: "_____ is NOT part of the economic environment:", opts: ["Customers right", "Inflation", "Exchange rate", "GDP"], ans: 0, why: "Customers' right is not classified as an economic environment factor." },
+  { q: "_____ is a major success factor in entrepreneurship:", opts: ["Age", "Opportunity", "Stamina", "Gender"], ans: 2, why: "Stamina aligns with endurance, persistence, and energy — all key success factors." },
+  { q: "_____ describes the reason for the existence of a business:", opts: ["Financial strength", "Mission statement", "Vision analysis", "Capacity level"], ans: 1, why: "A mission statement defines the purpose and reason for a business's existence." },
+  { q: "Enterprises whose total cost excluding land is not more than ₦100,000 is called _____.", opts: ["Mini scale industry", "Micro industry", "Small scale industry", "Cottage industry"], ans: 0, why: "This classification matches the mini scale industry definition in the material." },
+  { q: "The following are characteristics of small industry EXCEPT:", opts: ["One-man show", "Localised operations", "Highly paid workers", "Minimal risk"], ans: 2, why: "Small industries do not typically have highly paid workers." },
+  { q: "_____ is a challenge of entrepreneurship:", opts: ["Communication", "Bank facility", "Fund accessibility", "Credibility"], ans: 2, why: "Lack of accessible funds is one of the most common entrepreneurial challenges." },
+  { q: "_____ is key to becoming an entrepreneur:", opts: ["Goals", "Location", "Vision and focus", "None of the above"], ans: 2, why: "The material specifically lists vision and focus as key to entrepreneurship." },
+  { q: "_____ is a gainful modification to the product or process.", opts: ["Invention", "Innovation", "Creation", "Improvement"], ans: 1, why: "Innovation is defined as a gainful modification to a product or process." },
+  { q: "One of these is NOT needful in knowing a potential customer:", opts: ["What they want", "Who they relate to", "Where they buy", "How they buy"], ans: 1, why: "Customer analysis focuses on what, where, when, and how they buy — not who they relate to." },
+  { q: "Business plan is a _____ document that serves as a road map.", opts: ["Verbal", "Written", "Visual", "Digital"], ans: 1, why: "A business plan is a written document that serves as a road map for the business." },
+  { q: "_____ and _____ are also interested in a business plan.", opts: ["Employees and managers", "Government and banks", "Friends and family", "Investors and suppliers"], ans: 3, why: "Potential investors and suppliers are particularly interested in a business plan." },
+  { q: "One of these does NOT prepare the business plan:", opts: ["Managers", "Owners", "Ledgers", "None of the above"], ans: 2, why: "Managers and owners prepare business plans; ledgers are accounting records, not people." },
+  { q: "Small businesses are often _____ owned.", opts: ["Independently", "Jointly", "Publicly", "Cooperatively"], ans: 0, why: "Small businesses are independently owned and operated." },
+  { q: "Two approaches in defining Small Scale Enterprise are:", opts: ["Measure of size and control criteria", "Number of staff and capital", "Size of factory and equipment", "Locality and nationality"], ans: 0, why: "The two approaches given in the material are measure of size and control criteria." },
+  { q: "Socialistic idea also means:", opts: ["Outlook of the entrepreneur", "Being friendly with customers", "Equality argument", "None of the above"], ans: 2, why: "The notes explicitly describe socialistic idea as the equality argument." },
+  { q: "Failure to plan current as well as future operations is part of pitfalls of:", opts: ["Medium scale enterprise", "Small scale businesses", "One man businesses", "Micro level businesses"], ans: 1, why: "This pitfall is specifically listed under small-scale business failures in the material." },
+  { q: "Avoiding difficulty in small scale businesses excludes:", opts: ["Knowing business depth", "Preparing a business plan", "Exchanging pleasantries with debtors", "Keeping in tune with yourself"], ans: 2, why: "Exchanging pleasantries with debtors is not a recommended way to avoid business difficulties." },
+  { q: "Entrepreneurship is influenced by one of the following factors:", opts: ["Economic factors", "Technological factors", "Political factor", "All of the above"], ans: 3, why: "The material lists economic, technological, and political factors as influences on entrepreneurship." },
+  { q: "The essence of entrepreneurship education is to drive:", opts: ["Entrepreneurial mindset", "Business orientation", "Self-reliance", "All of the above"], ans: 3, why: "Entrepreneurship education aims to drive all three: mindset, orientation, and self-reliance." },
+  { q: "In Nigerian culture, _____ are often given the privilege of leading a group.", opts: ["Educated people", "Wealthy people", "Elderly people", "Religious leaders"], ans: 0, why: "In the context of the study material, education is associated with leadership privilege." },
+  { q: "Increase in capital investment in viable projects does not result to increase in profits.", opts: ["True", "False", "", ""], ans: 1, tf: true, why: "False — viable capital investment should generally lead to increased profits." },
+  { q: "The quality rather than the quantity of labour is one of the factors that affect the emergence of _____.", opts: ["Business", "Economy", "Entrepreneurship", "Industry"], ans: 2, why: "The material states that quality of labour affects the emergence of entrepreneurship." }
+];
+
+let quizQuestions = [];
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 30;
+let totalTime = 0;
+let timesPerQ = [];
+let selectedMode = 'all';
+
+function selectMode(mode, el) {
+  selectedMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  score = 0; currentIdx = 0; answered = false; totalTime = 0; timesPerQ = [];
+
+  let pool = [...ALL_QUESTIONS];
+  if (selectedMode === 'tf') pool = pool.filter(q => q.tf);
+  else if (selectedMode === '20') pool = shuffle(pool).slice(0, 20);
+  else if (selectedMode === 'random') pool = shuffle(pool).slice(0, 30);
+  else pool = shuffle(pool);
+
+  quizQuestions = pool;
+
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = quizQuestions[currentIdx];
+  const total = quizQuestions.length;
+
+  document.getElementById('q-current').textContent = currentIdx + 1;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('q-number').textContent = `Question ${currentIdx + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-fill').style.width = ((currentIdx / total) * 100) + '%';
+
+  const expl = document.getElementById('explanation-box');
+  expl.classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  const labels = ['A', 'B', 'C', 'D'];
+  const opts = q.tf ? [q.opts[0], q.opts[1]] : q.opts;
+
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.style.animationDelay = (i * 0.07) + 's';
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 30;
+  const display = document.getElementById('timer-display');
+  const wrap = document.getElementById('timer-wrap');
+  display.textContent = timeLeft;
+  wrap.classList.remove('urgent');
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    display.textContent = timeLeft;
+    if (timeLeft <= 10) wrap.classList.add('urgent');
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+
+function timeUp() {
+  answered = true;
+  timesPerQ.push(30);
+  const q = quizQuestions[currentIdx];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('reveal');
+  showExplanation(q, false);
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  timesPerQ.push(30 - timeLeft);
+
+  const q = quizQuestions[currentIdx];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+  }
+
+  document.getElementById('score-display').textContent = score;
+  showExplanation(q, idx === q.ans);
+}
+
+function showExplanation(q, correct) {
+  const expl = document.getElementById('explanation-box');
+  expl.innerHTML = `<strong>${correct ? '✓ Correct!' : '✗ Incorrect'}</strong> — ${q.why}`;
+  expl.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  document.getElementById('next-btn').textContent = currentIdx < quizQuestions.length - 1 ? 'Next Question →' : 'See Results →';
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= quizQuestions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  showScreen('results-screen');
+
+  const total = quizQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  const avgTime = timesPerQ.length ? Math.round(timesPerQ.reduce((a,b)=>a+b,0)/timesPerQ.length) : 0;
+
+  document.getElementById('rs-correct').textContent = score;
+  document.getElementById('rs-wrong').textContent = total - score;
+  document.getElementById('rs-time').textContent = avgTime + 's';
+  document.getElementById('ring-pct').textContent = pct + '%';
+
+  // ring animation
+  const circumference = 2 * Math.PI * 65;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('ring-fill').style.strokeDashoffset = offset;
+  }, 100);
+
+  let title, sub;
+  if (pct >= 80) { title = 'Excellent! 🎉'; sub = "You really know your entrepreneurship!"; }
+  else if (pct >= 60) { title = 'Good Job! 👏'; sub = "Solid performance. Keep studying!"; }
+  else if (pct >= 40) { title = 'Keep Going! 💪'; sub = "Review the material and try again."; }
+  else { title = 'Keep Studying! 📚'; sub = "Go through the notes and come back stronger."; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  showScreen('start-screen');
+}
+</script>
+</body>
+</html>
